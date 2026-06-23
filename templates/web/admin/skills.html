@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Skill Management{% endblock %}
+{% block content %}
+<h1 class="mb-4">Skill Management</h1>
+<form method="post" class="row g-2 mb-4">{% csrf_token %}
+<div class="col-auto"><input name="name" class="form-control" placeholder="New skill name" required></div>
+<div class="col-auto"><button class="btn btn-primary">Add Skill</button></div></form>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table mb-0"><thead><tr><th>Skill</th><th>Candidates</th></tr></thead>
+<tbody>{% for s in skills %}<tr><td>{{ s.name }}</td><td>{{ s.candidate_count }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

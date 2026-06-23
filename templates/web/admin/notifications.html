@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Notification Management{% endblock %}
+{% block content %}
+<h1 class="mb-4">Notification Management</h1>
+<div class="card shadow-sm mb-4"><div class="card-body">
+<h5>Send Notification</h5>
+<form method="post">{% csrf_token %}
+<div class="row g-2">
+<div class="col-md-3"><select name="user_id" class="form-select" required><option value="">Select user</option>{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><input name="title" class="form-control" placeholder="Title" required></div>
+<div class="col-md-4"><input name="message" class="form-control" placeholder="Message" required></div>
+<div class="col-md-2"><button class="btn btn-primary w-100">Send</button></div>
+</div></form></div></div>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table mb-0"><thead><tr><th>User</th><th>Title</th><th>Read</th><th>Date</th></tr></thead>
+<tbody>{% for n in notifications %}<tr><td>{{ n.user.username }}</td><td>{{ n.title }}</td><td>{{ n.is_read }}</td><td>{{ n.created_at|date:"M d H:i" }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

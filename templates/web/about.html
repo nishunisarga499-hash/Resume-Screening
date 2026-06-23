@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}About - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-4">About AI Resume Screening System</h1>
+        <p class="lead">A production-ready recruitment platform powered by Django 5, NLP, and machine learning.</p>
+
+        <h4 class="mt-4">Technology Stack</h4>
+        <ul>
+            <li><strong>Backend:</strong> Django 5, Django REST Framework, SQLite</li>
+            <li><strong>NLP:</strong> scikit-learn (TF-IDF + Cosine Similarity), NLTK, pdfplumber, python-docx</li>
+            <li><strong>Frontend:</strong> Bootstrap 5, Chart.js, responsive dark/light theme</li>
+            <li><strong>Async:</strong> Celery + Redis with synchronous fallback</li>
+            <li><strong>DevOps:</strong> Docker, docker-compose, Gunicorn, WhiteNoise</li>
+        </ul>
+
+        <h4 class="mt-4">Match Score Formula</h4>
+        <div class="card bg-body-secondary">
+            <div class="card-body font-monospace">
+                Match Score = (Skill Match × 0.40) + (Resume Similarity × 0.30) + (Experience Match × 0.20) + (ATS Score × 0.10)
+            </div>
+        </div>
+
+        <h4 class="mt-4">Roles</h4>
+        <div class="row g-3 mt-2">
+            <div class="col-md-4"><div class="card"><div class="card-body"><h5>Candidates</h5><p class="small text-muted">Upload resumes, track ATS scores, get job recommendations.</p></div></div></div>
+            <div class="col-md-4"><div class="card"><div class="card-body"><h5>Recruiters</h5><p class="small text-muted">Post jobs, rank applicants, schedule interviews, export reports.</p></div></div></div>
+            <div class="col-md-4"><div class="card"><div class="card-body"><h5>Admins</h5><p class="small text-muted">Manage users, skills, jobs, and platform analytics.</p></div></div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

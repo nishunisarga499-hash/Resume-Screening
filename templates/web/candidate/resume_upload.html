@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Upload Resume{% endblock %}
+{% block content %}
+<h1 class="mb-4">Upload Resume</h1>
+<div class="card shadow-sm col-lg-6"><div class="card-body">
+<p class="text-muted">Supported formats: PDF, DOCX (max 10MB). Previous versions are archived automatically.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<button class="btn btn-primary">Upload</button>
+<a href="{% url 'web:resume_history' %}" class="btn btn-outline-secondary">View History</a>
+</form></div></div>
+{% endblock %}

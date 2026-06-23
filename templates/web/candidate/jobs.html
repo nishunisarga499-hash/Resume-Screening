@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs{% endblock %}
+{% block content %}
+<h1 class="mb-4">Job Openings</h1>
+
+<div class="btn-group mb-3" role="group">
+    <a href="{% url 'web:candidate_jobs' %}" class="btn btn-sm {% if not fresher_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All Jobs</a>
+    <a href="{% url 'web:candidate_jobs' %}?fresher=1" class="btn btn-sm {% if fresher_filter == '1' %}btn-success{% else %}btn-outline-success{% endif %}">
+        <i class="bi bi-mortarboard"></i> Fresher Jobs (0 yrs)
+    </a>
+</div>
+
+<form class="row g-2 mb-4" method="get">
+    {% if fresher_filter %}<input type="hidden" name="fresher" value="1">{% endif %}
+    <div class="col-auto"><input name="skill" class="form-control" placeholder="Filter by skill" value="{{ skill_filter }}"></div>
+    <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
+</form>
+
+<div class="row g-3">
+{% for job in jobs %}
+<div class="col-md-6">
+<div class="card h-100 shadow-sm {% if job.is_fresher_friendly %}border-success{% endif %}">
+<div class="card-body">
+<div class="d-flex justify-content-between align-items-start">
+    <h5 class="mb-1">{{ job.title }}</h5>
+    {% if job.is_fresher_friendly %}
+    <span class="badge bg-success"><i class="bi bi-mortarboard"></i> Fresher</span>
+    {% else %}
+    <span class="badge bg-secondary">{{ job.experience_required }}+ yrs</span>
+    {% endif %}
+</div>
+<p class="text-muted mb-1">{{ job.company.name }} · {{ job.location|default:"Remote" }}</p>
+<p class="small">{{ job.description|truncatewords:30 }}</p>
+<div class="mb-2">{% for s in job.required_skills.all %}<span class="badge bg-light text-dark border me-1">{{ s.name }}</span>{% endfor %}</div>
+<a href="{% url 'web:apply_job' job.id %}" class="btn btn-primary btn-sm">Apply</a>
+</div></div>
+</div>
+{% empty %}
+<p class="text-muted">No jobs found.{% if fresher_filter %} Try viewing <a href="{% url 'web:candidate_jobs' %}">all jobs</a>.{% endif %}</p>
+{% endfor %}
+</div>
+{% endblock %}

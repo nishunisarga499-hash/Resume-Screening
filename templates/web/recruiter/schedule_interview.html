@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Schedule Interview{% endblock %}
+{% block content %}
+<h1 class="mb-4">Schedule Interview</h1>
+<p>Candidate: <strong>{{ application.candidate.full_name }}</strong> · Job: <strong>{{ application.job.title }}</strong></p>
+<div class="card shadow-sm col-lg-6"><div class="card-body">
+<form method="post">{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+<button class="btn btn-primary">Schedule</button>
+<a href="{% url 'web:applicants' application.job.id %}" class="btn btn-outline-secondary">Back</a>
+</form></div></div>
+{% endblock %}

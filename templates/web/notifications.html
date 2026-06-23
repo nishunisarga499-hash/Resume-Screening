@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+<h1>Notification Center</h1>
+<form method="post">{% csrf_token %}<button class="btn btn-outline-primary btn-sm">Mark All Read</button></form>
+</div>
+<div class="list-group">
+{% for n in notifications %}
+<div class="list-group-item {% if not n.is_read %}list-group-item-primary{% endif %}">
+<div class="d-flex justify-content-between"><strong>{{ n.title }}</strong><small class="text-muted">{{ n.created_at|timesince }} ago</small></div>
+<p class="mb-0">{{ n.message }}</p>
+</div>
+{% empty %}
+<p class="text-muted">No notifications.</p>
+{% endfor %}
+</div>
+{% endblock %}

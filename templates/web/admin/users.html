@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+<h1 class="mb-4">User Management</h1>
+<form class="mb-3" method="get">
+<select name="role" class="form-select d-inline-block w-auto"><option value="">All Roles</option>
+<option value="candidate" {% if role_filter == 'candidate' %}selected{% endif %}>Candidate</option>
+<option value="recruiter" {% if role_filter == 'recruiter' %}selected{% endif %}>Recruiter</option>
+<option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option></select>
+<button class="btn btn-primary btn-sm">Filter</button></form>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover mb-0"><thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Verified</th><th>Joined</th></tr></thead>
+<tbody>{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.get_role_display }}</td><td>{% if u.is_verified %}✓{% endif %}</td><td>{{ u.created_at|date:"M d, Y" }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

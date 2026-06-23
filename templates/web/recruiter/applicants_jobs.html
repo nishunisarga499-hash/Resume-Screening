@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}View Applicants{% endblock %}
+{% block content %}
+<h1 class="mb-4">Select Job to View Applicants</h1>
+<div class="list-group">{% for job in jobs %}
+<a href="{% url 'web:applicants' job.id %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+<span>{{ job.title }} — {{ job.company.name }}</span>
+<span class="badge bg-primary">{{ job.applications.count }} applicants</span>
+</a>{% empty %}<p class="text-muted">No jobs posted.</p>{% endfor %}</div>
+{% endblock %}

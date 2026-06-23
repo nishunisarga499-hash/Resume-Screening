@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Career Advice Chatbot{% endblock %}
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-chat-dots"></i> Career Advice Chatbot</h1>
+<div class="row"><div class="col-lg-8">
+<div class="card shadow-sm mb-3">
+<div class="card-body">
+{% if response_text %}
+<div class="alert alert-info"><strong>Assistant:</strong> {{ response_text }}</div>
+{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Ask</button></form>
+</div></div>
+<p class="text-muted small">Try asking about: resume tips, interview prep, ATS optimization, skills, salary negotiation.</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Applicants - {{ job.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+<h1>Applicants: {{ job.title }}</h1>
+<a href="{% url 'web:export_report' 'csv' %}?job={{ job.id }}" class="btn btn-sm btn-outline-success">Export CSV</a>
+</div>
+<form class="mb-3" method="get"><input name="skill" class="form-control d-inline-block w-auto" placeholder="Filter by skill" value="{{ skill_filter }}">
+<button class="btn btn-primary btn-sm">Filter</button></form>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover mb-0">
+<thead><tr><th>Rank</th><th>Candidate</th><th>Match</th><th>Skills</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody>
+{% for app in applications %}
+<tr>
+<td>#{{ app.rank|default:"—" }}</td>
+<td>{{ app.candidate.full_name|default:app.candidate.user.username }}</td>
+<td><span class="badge bg-primary">{{ app.match_score|floatformat:1 }}%</span></td>
+<td>{% for s in app.candidate.skills.all|slice:":5" %}<span class="badge bg-light text-dark border">{{ s.name }}</span> {% endfor %}</td>
+<td>{{ app.get_status_display }}</td>
+<td><a href="{% url 'web:schedule_interview' app.id %}" class="btn btn-sm btn-primary">Interview</a></td>
+</tr>
+{% empty %}<tr><td colspan="6" class="text-center text-muted">No applicants</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

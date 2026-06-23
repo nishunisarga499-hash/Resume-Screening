@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}Candidate Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-speedometer2"></i> Candidate Dashboard</h1>
+    <div>
+        <a href="{% url 'web:resume_upload' %}" class="btn btn-primary btn-sm">Upload Resume</a>
+        <a href="{% url 'web:chatbot' %}" class="btn btn-outline-primary btn-sm">Career Chatbot</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-primary">{{ profile.ats_score|floatformat:0 }}</h3>
+                <p class="text-muted mb-0">ATS Score</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-success">{{ applications|length }}</h3>
+                <p class="text-muted mb-0">Applications</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-warning">{{ unread_count }}</h3>
+                <p class="text-muted mb-0">Unread Alerts</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-info">{{ profile.resumes.count }}</h3>
+                <p class="text-muted mb-0">Resume Versions</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-transparent"><h5 class="mb-0">ATS Score Breakdown</h5></div>
+            <div class="card-body">
+                {% if ats_breakdown %}
+                <div class="mb-3">
+                    <label class="form-label">Overall ATS: {{ ats_breakdown.total|default:profile.ats_score }}/100</label>
+                    <div class="progress" style="height: 24px;">
+                        <div class="progress-bar bg-primary" style="width: {{ ats_breakdown.total|default:profile.ats_score }}%">{{ ats_breakdown.total|default:profile.ats_score }}%</div>
+                    </div>
+                </div>
+                <canvas id="atsChart" height="200"></canvas>
+                {% else %}
+                <p class="text-muted">Upload a resume to see your ATS breakdown.</p>
+                <a href="{% url 'web:resume_upload' %}" class="btn btn-primary">Upload Resume</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-transparent"><h5 class="mb-0">Resume Insights</h5></div>
+            <div class="card-body">
+                {% if tips %}
+                <ul class="list-group list-group-flush">
+                    {% for tip in tips %}<li class="list-group-item"><i class="bi bi-lightbulb text-warning"></i> {{ tip }}</li>{% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No insights yet. Upload and process your resume first.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-transparent d-flex justify-content-between">
+                <h5 class="mb-0">Recommended Jobs</h5>
+                <a href="{% url 'web:candidate_jobs' %}" class="small">View all</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Job</th><th>Company</th><th>Match</th></tr></thead>
+                        <tbody>
+                        {% for rec in recommendations %}
+                        <tr>
+                            <td>{{ rec.title }}</td>
+                            <td>{{ rec.company }}</td>
+                            <td><span class="badge bg-success">{{ rec.match_percentage }}%</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted text-center">No recommendations yet</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-transparent"><h5 class="mb-0">Recent Applications</h5></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Job</th><th>Score</th><th>Status</th></tr></thead>
+                        <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td>{{ app.job.title }}</td>
+                            <td>{{ app.match_score|floatformat:1 }}%</td>
+                            <td><span class="badge bg-secondary">{{ app.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted text-center">No applications yet</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if ats_breakdown %}
+<script>
+const atsData = {{ ats_breakdown_json|safe }};
+const keys = ['contact_info','education_section','experience_section','skills_match','linkedin','github','portfolio'];
+const labels = ['Contact','Education','Experience','Skills','LinkedIn','GitHub','Portfolio'];
+new Chart(document.getElementById('atsChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'ATS Points', data: keys.map(k => atsData[k]||0), backgroundColor: '#4361ee' }] },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 35 } } }
+});
+</script>
+{% endif %}
+{% endblock %}

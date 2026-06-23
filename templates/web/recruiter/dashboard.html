@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Recruiter Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+<h1><i class="bi bi-briefcase"></i> Recruiter Dashboard</h1>
+<div>
+<a href="{% url 'web:job_create' %}" class="btn btn-primary btn-sm">Create Job</a>
+<a href="{% url 'web:export_report' 'csv' %}" class="btn btn-outline-success btn-sm">Export CSV</a>
+<a href="{% url 'web:export_report' 'pdf' %}" class="btn btn-outline-danger btn-sm">Export PDF</a>
+</div>
+</div>
+
+<div class="row g-4 mb-4">
+<div class="col-md-3"><div class="card stat-card shadow-sm text-center p-3"><h3>{{ jobs|length }}</h3><p class="text-muted mb-0">Active Jobs</p></div></div>
+<div class="col-md-3"><div class="card stat-card shadow-sm text-center p-3"><h3>{{ applications|length }}</h3><p class="text-muted mb-0">Top Applicants</p></div></div>
+<div class="col-md-3"><div class="card stat-card shadow-sm text-center p-3"><h3>{{ funnel.shortlisted }}</h3><p class="text-muted mb-0">Shortlisted</p></div></div>
+<div class="col-md-3"><div class="card stat-card shadow-sm text-center p-3"><h3>{{ funnel.hired }}</h3><p class="text-muted mb-0">Hired</p></div></div>
+</div>
+
+<div class="row g-4">
+<div class="col-lg-4"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Applications per Job</h5></div><div class="card-body"><canvas id="jobChart"></canvas></div></div></div>
+<div class="col-lg-4"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Hiring Funnel</h5></div><div class="card-body"><canvas id="funnelChart"></canvas></div></div></div>
+<div class="col-lg-4"><div class="card shadow-sm"><div class="card-header"><h5 class="mb-0">Skill Distribution</h5></div><div class="card-body"><canvas id="skillChart"></canvas></div></div></div>
+</div>
+
+<div class="card shadow-sm mt-4">
+<div class="card-header"><h5 class="mb-0">Candidate Ranking</h5></div>
+<div class="table-responsive">
+<table class="table table-hover mb-0">
+<thead><tr><th>Rank</th><th>Candidate</th><th>Job</th><th>Match Score</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>
+{% for app in applications %}
+<tr>
+<td>#{{ app.rank|default:"—" }}</td>
+<td>{{ app.candidate.full_name|default:app.candidate.user.username }}</td>
+<td>{{ app.job.title }}</td>
+<td><span class="badge bg-primary">{{ app.match_score|floatformat:1 }}%</span></td>
+<td>{{ app.get_status_display }}</td>
+<td><a href="{% url 'web:schedule_interview' app.id %}" class="btn btn-sm btn-outline-primary">Schedule</a></td>
+</tr>
+{% empty %}
+<tr><td colspan="6" class="text-center text-muted">No applications yet</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('jobChart'), { type:'bar', data:{ labels:{{ job_labels_json|safe }}, datasets:[{ data:{{ job_app_json|safe }}, backgroundColor:'#4361ee' }] }, options:{ plugins:{legend:{display:false}} } });
+new Chart(document.getElementById('funnelChart'), { type:'doughnut', data:{ labels:['Pending','Reviewed','Shortlisted','Interview','Hired','Rejected'], datasets:[{ data:{{ funnel_json|safe }}, backgroundColor:['#6c757d','#0dcaf0','#ffc107','#fd7e14','#198754','#dc3545'] }] } });
+new Chart(document.getElementById('skillChart'), { type:'polarArea', data:{ labels:{{ skill_labels_json|safe }}, datasets:[{ data:{{ skill_data_json|safe }}, backgroundColor:'rgba(67,97,238,0.6)' }] } });
+</script>
+{% endblock %}

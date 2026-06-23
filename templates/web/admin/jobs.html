@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Job Management{% endblock %}
+{% block content %}
+<h1 class="mb-4">Job Management</h1>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover mb-0"><thead><tr><th>Title</th><th>Company</th><th>Recruiter</th><th>Active</th><th>Created</th></tr></thead>
+<tbody>{% for job in jobs %}<tr><td>{{ job.title }}</td><td>{{ job.company.name }}</td><td>{{ job.recruiter.username }}</td><td>{{ job.is_active }}</td><td>{{ job.created_at|date:"M d" }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}
